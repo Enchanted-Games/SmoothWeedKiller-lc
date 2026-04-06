@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using BepInEx;
 using HarmonyLib;
 
 namespace SmoothWeedKiller.PatchUtil;
@@ -11,8 +12,14 @@ public class PatchHelper
         SmoothWeedKiller.Logger.LogMessage("------ Begin Patch: " + patchClass + "  " + patchMethod + " ------");
     }
     
-    public static void PatchAndLogSurrounding(CodeMatcher match, Action<CodeMatcher> modifier, int surroundingInstructions = 2)
+    public static void PatchAndLogSurroundingIfValid(CodeMatcher match, Action<CodeMatcher> modifier, string name, int surroundingInstructions = 2)
     {
+        if (!match.IsValid)
+        {
+            SmoothWeedKiller.Logger.LogError("Code match '" + name + "' did not match against any target instructions. Some mod features may not work correctly!");
+            return;
+        }
+        
         SmoothWeedKiller.Logger.LogMessage("-- PATCHING INSTRUCTION: " + InstructionString(match.Instruction));
         SmoothWeedKiller.Logger.LogMessage("  -- Before Patch");
         LogSurrounding(surroundingInstructions, match, "    -- ");
